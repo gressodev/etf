@@ -64,7 +64,7 @@ const I18N = {
     ru: {
         title: 'Планировщик роста ETF',
         subtitle: 'Сравнение фондов, инфляция, дивиденды и цель накопления',
-        investmentDetails: 'Параметры инвестиции',
+        investmentDetails: 'Параметры инвестиций',
         etfTicker: 'Тикер ETF',
         updateData: 'Обновить',
         compareWith: 'Сравнить с другим ETF',
