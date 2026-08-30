@@ -4,83 +4,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ETF Growth Calculator</title>
+    <title>ETF Growth Planner</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
     <div class="app-container">
         <header>
-            <h1>ETF Growth Calculator</h1>
-            <p>Plan your financial future with real market data</p>
+            <div class="header-top">
+                <div>
+                    <h1 data-i18n="title">ETF Growth Planner</h1>
+                    <p data-i18n="subtitle">Compare funds, inflation, dividends, and a savings goal</p>
+                </div>
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" id="lang-en" class="lang-btn active" data-lang="en">EN</button>
+                    <button type="button" id="lang-ru" class="lang-btn" data-lang="ru">RU</button>
+                </div>
+            </div>
         </header>
 
         <div class="calculator-grid">
-            <!-- Input Section -->
             <div class="card input-section">
-                <h2>Investment Details</h2>
+                <h2 data-i18n="investmentDetails">Investment Details</h2>
                 <form id="calculator-form">
                     <div class="form-group">
-                        <label for="ticker">ETF Ticker</label>
+                        <label for="ticker" data-i18n="etfTicker">ETF Ticker</label>
                         <div class="input-wrapper">
-                            <input type="text" id="ticker" placeholder="e.g. VOO" value="VOO" autocomplete="off">
-                            <button type="button" id="fetch-btn" class="btn-small">Update Data</button>
+                            <input type="text" id="ticker" placeholder="e.g. VOO" value="VOO" autocomplete="off"
+                                autocapitalize="characters" spellcheck="false">
+                            <button type="button" id="fetch-btn" class="btn-small" data-i18n="updateData">Update Data</button>
                         </div>
-                        <small class="hint">Try: VOO, QQQ, VTI, SCHD</small>
+                        <div id="ticker-chips" class="chip-row" aria-label="Popular ETFs"></div>
+                        <small class="hint" id="primary-hint"></small>
+                    </div>
+
+                    <div class="form-group compare-block">
+                        <label class="toggle-row">
+                            <input type="checkbox" id="compare-toggle">
+                            <span data-i18n="compareWith">Compare with another ETF</span>
+                        </label>
+                        <div id="compare-fields" class="compare-fields hidden">
+                            <div class="input-wrapper">
+                                <input type="text" id="compare-ticker" placeholder="e.g. QQQ" value="QQQ"
+                                    autocomplete="off" autocapitalize="characters" spellcheck="false">
+                                <button type="button" id="compare-fetch-btn" class="btn-small" data-i18n="updateData">Update Data</button>
+                            </div>
+                            <small class="hint" id="compare-hint"></small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="initial-deposit" data-i18n="initialDeposit">Initial Deposit ($)</label>
+                            <input type="number" id="initial-deposit" value="10000" min="0" inputmode="decimal">
+                        </div>
+                        <div class="form-group">
+                            <label for="monthly-contribution" data-i18n="monthlyContribution">Monthly Contribution ($)</label>
+                            <input type="number" id="monthly-contribution" value="500" min="0" inputmode="decimal">
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="initial-deposit">Initial Deposit ($)</label>
-                        <input type="number" id="initial-deposit" value="10000" min="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="monthly-contribution">Monthly Contribution ($)</label>
-                        <input type="number" id="monthly-contribution" value="500" min="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="years">Time Horizon (Years)</label>
+                        <label for="years" data-i18n="timeHorizon">Time Horizon (Years)</label>
                         <input type="number" id="years" value="10" min="1" max="50">
                         <input type="range" id="years-range" min="1" max="50" value="10" class="slider">
                     </div>
 
-                    <div class="form-group">
-                        <label for="return-rate">Expected Annual Return (%)</label>
-                        <input type="number" id="return-rate" value="10.5" step="0.01">
-                        <small class="hint" id="data-source-hint">Based on historical average</small>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="return-rate" data-i18n="expectedReturn">Expected Annual Return (%)</label>
+                            <input type="number" id="return-rate" value="14.52" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="inflation-rate" data-i18n="inflation">Inflation (%)</label>
+                            <input type="number" id="inflation-rate" value="2.5" step="0.1" min="0">
+                        </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">Calculate Growth</button>
+                    <div class="form-group">
+                        <label for="target-amount" data-i18n="targetAmount">Goal (optional, $)</label>
+                        <input type="number" id="target-amount" value="" min="0" inputmode="decimal"
+                            data-i18n-placeholder="targetPlaceholder" placeholder="e.g. 500000">
+                    </div>
+
+                    <div class="toggle-stack">
+                        <label class="toggle-row">
+                            <input type="checkbox" id="reinvest-toggle" checked>
+                            <span data-i18n="reinvestDividends">Reinvest dividends</span>
+                        </label>
+                        <label class="toggle-row">
+                            <input type="checkbox" id="scenarios-toggle" checked>
+                            <span data-i18n="showScenarios">Show conservative / optimistic range</span>
+                        </label>
+                        <label class="toggle-row">
+                            <input type="checkbox" id="real-toggle" checked>
+                            <span data-i18n="showRealValue">Show inflation-adjusted value</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary" data-i18n="calculate">Calculate Growth</button>
                 </form>
             </div>
 
-            <!-- Results Section -->
             <div class="card results-section">
                 <div class="summary-cards">
                     <div class="summary-item total">
-                        <h3>Total Value</h3>
+                        <h3 data-i18n="totalValue">Total Value</h3>
                         <div class="value" id="total-value">$0</div>
                     </div>
                     <div class="summary-item">
-                        <h3>Total Contributed</h3>
+                        <h3 data-i18n="totalContributed">Total Contributed</h3>
                         <div class="value" id="total-contributed">$0</div>
                     </div>
                     <div class="summary-item">
-                        <h3>Interest Earned</h3>
+                        <h3 data-i18n="interestEarned">Growth</h3>
                         <div class="value" id="interest-earned">$0</div>
                     </div>
+                    <div class="summary-item real hidden" id="real-card">
+                        <h3 data-i18n="realValue">Real Value (today $)</h3>
+                        <div class="value" id="real-value">$0</div>
+                    </div>
                 </div>
+
+                <div id="goal-banner" class="goal-banner hidden"></div>
+                <div id="compare-banner" class="compare-banner hidden"></div>
 
                 <div class="chart-container">
                     <canvas id="growthChart"></canvas>
                 </div>
+
+                <div class="table-header">
+                    <h2 data-i18n="yearByYear">Year-by-year</h2>
+                    <button type="button" id="toggle-table-btn" class="btn-text" data-i18n="hideTable">Hide table</button>
+                </div>
+                <div id="table-wrap" class="table-wrap">
+                    <table id="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colYear">Year</th>
+                                <th data-i18n="colContributed">Contributed</th>
+                                <th data-i18n="colValue">Value</th>
+                                <th data-i18n="colGrowth">Growth</th>
+                                <th id="real-col-head" data-i18n="colReal">Real</th>
+                            </tr>
+                        </thead>
+                        <tbody id="breakdown-body"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
+
+        <footer class="disclaimer">
+            <p data-i18n="disclaimer">Historical 10-year total returns are estimates for planning only, not a forecast or advice.</p>
+        </footer>
     </div>
     <script src="script.js"></script>
 </body>
