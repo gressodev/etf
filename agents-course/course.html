@@ -1,0 +1,451 @@
+<title>Курс по AI-агентам</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: study notebook — contents rail on the left, one reading column on the right; a single column on phones. */
+:root{
+  --bg:#f5f5f1; --surface:#ffffff; --sunk:#ecece6; --line:#dcdcd3;
+  --fg:#1c2230; --muted:#5f6675; --accent:#2b48d4; --accent-soft:#e6eafb;
+  --done:#1d7f55; --done-soft:#e0f1e8; --code-bg:#eef0f5;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161d; --surface:#1b1f28; --sunk:#161a22; --line:#2c3240;
+  --fg:#e5e7ee; --muted:#9aa1b1; --accent:#91a4ff; --accent-soft:#232b4a;
+  --done:#5cc995; --done-soft:#1b3328; --code-bg:#20252f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161d; --surface:#1b1f28; --sunk:#161a22; --line:#2c3240;
+  --fg:#e5e7ee; --muted:#9aa1b1; --accent:#91a4ff; --accent-soft:#232b4a;
+  --done:#5cc995; --done-soft:#1b3328; --code-bg:#20252f; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{line-height:1.25;text-wrap:balance;margin:0}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1200px;margin:0 auto;height:56px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:700;text-decoration:none;color:var(--fg);white-space:nowrap}
+.brand span{font-family:var(--mono);font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.top-bar{flex:1;min-width:0;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.meter{width:120px;height:6px;border-radius:9px;background:var(--sunk);overflow:hidden;flex:none}
+.meter i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.pct{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.sync{font-size:12px;color:var(--muted)}
+@media(max-width:520px){.meter{width:64px}.sync{display:none}}
+
+.shell{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;
+  padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.rail h4{font-family:var(--mono);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 6px}
+.rail h4:first-child{margin-top:0}
+.rail a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--fg);font-size:15px}
+.rail a:hover{background:var(--sunk)}
+.rail a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.rail a .n{font-family:var(--mono);font-size:12px;color:var(--muted);width:22px;flex:none}
+.rail a .c{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.rail a.full .c{color:var(--done)}
+.rail .extra{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+#railToggle{display:none}
+@media(max-width:900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{display:none;position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:22px}
+  .rail.open{display:block}
+  #railToggle{display:inline-block}
+}
+
+main{min-width:0;max-width:760px}
+.eyebrow{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.page-h{font-size:clamp(26px,4vw,34px);margin:6px 0 10px}
+.lede{color:var(--muted);font-size:17px;max-width:62ch;margin:0 0 24px}
+
+/* home */
+.resume{background:var(--accent-soft);border-radius:var(--r);padding:20px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:30px}
+.resume b{display:block;font-size:18px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--accent);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.done{background:var(--done);color:var(--surface)}
+.btn:disabled{opacity:.5;cursor:default}
+.level{margin-bottom:30px}
+.level h2{font-size:20px;margin-bottom:4px}
+.level p{color:var(--muted);margin:0 0 14px;max-width:62ch}
+.weeks{display:grid;gap:8px}
+.wk{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:var(--fg)}
+.wk:hover{border-color:var(--accent)}
+.wk .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.wk .t{font-weight:600}
+.wk .g{display:block;font-size:14px;color:var(--muted);font-weight:400}
+.wk .c{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.wk.full .c{color:var(--done)}
+@media(max-width:520px){.wk{grid-template-columns:minmax(0,1fr) auto}.wk .n{grid-column:1/-1}}
+
+/* week */
+.list{display:grid;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.list a{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg)}
+.list a:hover{border-color:var(--accent)}
+.tick{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:var(--surface)}
+.is-done .tick{background:var(--done);border-color:var(--done)}
+.is-done .tick::after{content:"✓"}
+.list .m{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:22px}
+.block h3{font-size:18px;margin-bottom:12px}
+.block h4{font-family:var(--mono);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+.block ol{padding-left:20px;margin:0}
+.block ol li{margin-bottom:6px}
+.deliv{background:var(--sunk);border-radius:9px;padding:12px 14px}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--done);width:16px;height:16px;flex:none}
+textarea{width:100%;min-height:110px;font:15px/1.5 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:13px;color:var(--muted)}
+.answer{white-space:pre-wrap;background:var(--sunk);border-radius:9px;padding:14px;margin-top:12px;font-size:15px}
+.links{padding-left:18px;margin:0}
+
+/* lesson */
+.prose{font-size:17px;line-height:1.7}
+.prose p{margin:0 0 1em;max-width:68ch}
+.prose ul,.prose ol{padding-left:22px;margin:0 0 1em}
+.prose li{margin-bottom:.35em}
+.prose h4{font-size:18px;margin:1.4em 0 .5em}
+.prose code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+.prose pre{background:var(--code-bg);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.55;margin:0 0 1.2em}
+.prose pre code{background:none;padding:0;font-size:inherit}
+.prose blockquote{margin:0 0 1em;padding:10px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 9px 9px 0}
+.prose blockquote p:last-child{margin:0}
+.tbl{overflow-x:auto;margin:0 0 1.2em}
+.prose table{border-collapse:collapse;font-size:15px;min-width:100%}
+.prose th,.prose td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.prose th{background:var(--sunk)}
+.terms{display:grid;gap:10px;margin:0}
+.terms div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.terms dt{font-weight:600}
+.terms dd{margin:0;color:var(--muted)}
+@media(max-width:520px){.terms div{grid-template-columns:1fr;gap:2px}}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.pager a{flex:1 1 220px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
+.pager a small{display:block;color:var(--muted);font-size:13px}
+.pager a.next{text-align:right}
+.ask summary{cursor:pointer;font-weight:600}
+.ask[open] summary{margin-bottom:10px}
+
+/* glossary */
+.search{width:100%;font:16px var(--sans);padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);margin-bottom:18px}
+.gl{display:grid;gap:0;margin:0}
+.gl div{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px}
+.gl dt{font-weight:600}
+.gl dd{margin:0}
+.gl dd a{font-family:var(--mono);font-size:12px;margin-left:6px}
+@media(max-width:520px){.gl div{grid-template-columns:1fr;gap:2px}}
+.empty{color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <button class="icon-btn" id="railToggle" aria-expanded="false" aria-controls="rail">Содержание</button>
+    <a class="brand" href="#home">AI-агенты<span>12 недель</span></a>
+    <div class="top-bar">
+      <span class="sync" id="sync"></span>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <span class="pct" id="pct">0%</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Содержание курса"></nav>
+  <main id="main"><p class="empty">Загружаю курс…</p></main>
+</div>
+
+<script src="content/level1.js"></script>
+<script src="content/level2.js"></script>
+<script>
+(() => {
+const WEEKS = (window.COURSE_WEEKS || []).slice().sort((a, b) => a.n - b.n);
+const LEVELS = {
+  1: { title: "Ступень 1 · Агент", text: "От понимания моделей до своего агента, который работает в процессе без вашего участия. Код не нужен." },
+  2: { title: "Ступень 2 · Система", text: "Несколько агентов, данные, надёжность, мониторинг и экономика. Код пишете вместе с AI-ассистентом." }
+};
+const LESSONS = [];
+WEEKS.forEach(w => w.lessons.forEach(l => LESSONS.push({ ...l, week: w })));
+const byLesson = Object.fromEntries(LESSONS.map((l, i) => [l.id, i]));
+const byWeek = Object.fromEntries(WEEKS.map(w => [w.id, w]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- state: db per viewer, browser storage as fallback ---------- */
+const LS_KEY = "ai-agents-course-v1";
+let state = { done: {}, checks: {}, notes: {}, last: null };
+try { const s = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (s) state = { ...state, ...s }; } catch (_) {}
+let ref = null, writing = Promise.resolve(), timer = null, localRev = 0, savedRev = 0;
+
+function save(delay = 0) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+  if (!ref) return;
+  const rev = ++localRev;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const snapshot = JSON.parse(JSON.stringify(state));
+    writing = writing.then(() => ref.set(snapshot)).then(
+      () => { savedRev = Math.max(savedRev, rev); setSync("Сохранено"); },
+      () => { savedRev = Math.max(savedRev, rev); setSync("Не удалось сохранить, прогресс остался в этом браузере"); }
+    );
+  }, delay);
+}
+function setSync(t) { $("sync").textContent = t; }
+
+(async () => {
+  const claude = window.claude;
+  if (!claude || !claude.use) { setSync("Прогресс хранится в этом браузере"); return; }
+  const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  if (!db || !user) { setSync("Прогресс хранится в этом браузере"); return; }
+  const id = await user.id();
+  if (!id) { setSync("Прогресс хранится в этом браузере"); return; }
+  ref = db.collection("data/users/" + id).doc("progress");
+  let first = true;
+  const t = setTimeout(() => setSync("Хранилище пока недоступно, прогресс сохраняется в браузере"), 10000);
+  ref.onSnapshot(snap => {
+    if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(t);
+    const remote = snap.exists ? snap.data() : null;
+    if (first) {
+      first = false;
+      if (remote) {
+        // merge: keep everything done in either place
+        state = {
+          done: { ...state.done, ...remote.done },
+          checks: { ...state.checks, ...remote.checks },
+          notes: { ...state.notes, ...remote.notes },
+          last: remote.last || state.last
+        };
+        if (JSON.stringify(state) !== JSON.stringify(remote)) save();
+      } else if (Object.keys(state.done).length || Object.keys(state.notes).length) {
+        save();
+      }
+      setSync("Прогресс синхронизирован");
+      route(true);
+      return;
+    }
+    // apply changes from another device only when this tab has nothing unsaved
+    if (remote && localRev === savedRev && !snap.metadata?.hasPendingWrites && JSON.stringify(remote) !== JSON.stringify(state)) {
+      state = { done: {}, checks: {}, notes: {}, last: null, ...remote };
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+      route(true);
+    }
+  }, () => setSync("Хранилище недоступно, прогресс сохраняется в браузере"));
+})();
+
+/* ---------- progress ---------- */
+const weekItems = w => [...w.lessons.map(l => l.id), w.id + "-practice"];
+const weekDone = w => weekItems(w).filter(k => state.done[k]).length;
+function overall() {
+  const all = WEEKS.flatMap(weekItems);
+  return all.length ? Math.round(all.filter(k => state.done[k]).length / all.length * 100) : 0;
+}
+function nextUp() {
+  if (state.last && byLesson[state.last] !== undefined && !state.done[state.last]) return LESSONS[byLesson[state.last]];
+  return LESSONS.find(l => !state.done[l.id]) || null;
+}
+function updateMeter() { const p = overall(); $("meter").style.width = p + "%"; $("pct").textContent = p + "%"; }
+
+/* ---------- rail ---------- */
+function renderRail(cur) {
+  let h = "";
+  [1, 2].forEach(lv => {
+    h += `<h4>${LEVELS[lv].title}</h4>`;
+    WEEKS.filter(w => w.level === lv).forEach(w => {
+      const d = weekDone(w), all = weekItems(w).length;
+      const active = cur === w.id || (cur && cur.startsWith(w.id + "l"));
+      h += `<a href="#${w.id}" class="${d === all ? "full" : ""}"${active ? ' aria-current="page"' : ""}><span class="n">${String(w.n).padStart(2, "0")}</span><span>${esc(w.title)}</span><span class="c">${d}/${all}</span></a>`;
+    });
+  });
+  h += `<div class="extra"><a href="#home"${cur === "home" ? ' aria-current="page"' : ""}>Обзор курса</a><a href="#glossary"${cur === "glossary" ? ' aria-current="page"' : ""}>Словарь терминов</a></div>`;
+  $("rail").innerHTML = h;
+}
+
+/* ---------- views ---------- */
+function viewHome() {
+  const nx = nextUp(), p = overall();
+  let h = `<div class="eyebrow">Личный курс</div><h1 class="page-h">AI-агенты: от задачи до системы</h1>
+  <p class="lede">12 недель, по 5–7 часов в неделю. Каждая неделя — 3–4 урока и практика на вашей задаче. Отмечайте пройденное, а практику проверяйте с Claude прямо на странице недели.</p>`;
+  if (nx) {
+    h += `<div class="resume"><div><span class="eyebrow">${p ? "Продолжить" : "Начать"} · неделя ${nx.week.n}</span><b>${esc(nx.title)}</b></div><a class="btn" href="#${nx.id}">${p ? "Продолжить" : "Начать"} →</a></div>`;
+  } else if (LESSONS.length) {
+    h += `<div class="resume"><div><span class="eyebrow">Готово</span><b>Все уроки пройдены</b></div><a class="btn ghost" href="#w12">К итоговому проекту</a></div>`;
+  }
+  [1, 2].forEach(lv => {
+    h += `<section class="level"><h2>${LEVELS[lv].title}</h2><p>${LEVELS[lv].text}</p><div class="weeks">`;
+    WEEKS.filter(w => w.level === lv).forEach(w => {
+      const d = weekDone(w), all = weekItems(w).length;
+      h += `<a class="wk ${d === all ? "full" : ""}" href="#${w.id}"><span class="n">Неделя ${w.n}</span><span class="t">${esc(w.title)}<span class="g">${esc(w.goal)}</span></span><span class="c">${d === all ? "✓ готово" : d + " / " + all}</span></a>`;
+    });
+    h += `</div></section>`;
+  });
+  if (!WEEKS.length) h += `<p class="empty">Материалы курса не загрузились. Обновите страницу.</p>`;
+  return h;
+}
+
+function viewWeek(w) {
+  const pr = w.practice, pk = w.id + "-practice";
+  let h = `<div class="eyebrow">${LEVELS[w.level].title} · неделя ${w.n}</div><h1 class="page-h">${esc(w.title)}</h1><p class="lede">${esc(w.goal)}</p>
+  <h2 style="font-size:18px;margin-bottom:10px">Уроки</h2><ul class="list">`;
+  w.lessons.forEach(l => {
+    h += `<li><a href="#${l.id}" class="${state.done[l.id] ? "is-done" : ""}"><span class="tick"></span><span>${esc(l.title)}</span><span class="m">${l.minutes} мин</span></a></li>`;
+  });
+  h += `</ul><section class="block" id="practice"><div class="eyebrow">Практика недели</div><h3>${esc(pr.title)}</h3>
+  <h4>Шаги</h4><ol>${pr.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+  <h4>Что должно получиться</h4><div class="deliv">${esc(pr.deliverable)}</div>
+  <h4>Самопроверка</h4><div class="checks">${pr.check.map((c, i) => {
+    const k = w.id + "-c" + i;
+    return `<label><input type="checkbox" id="${k}" data-check="${k}"${state.checks[k] ? " checked" : ""}><span>${esc(c)}</span></label>`;
+  }).join("")}</div>
+  <h4>Ваша работа</h4>
+  <textarea id="notes-${w.id}" data-notes="${w.id}" placeholder="Вставьте сюда результат: паспорт агента, описание сценария, цифры, ссылки. Текст сохраняется автоматически.">${esc(state.notes[w.id] || "")}</textarea>
+  <div class="row"><button class="btn ghost" id="review" type="button">Проверить с Claude</button>
+  <button class="btn ${state.done[pk] ? "done" : ""}" id="markPractice" type="button">${state.done[pk] ? "✓ Практика сдана" : "Отметить практику выполненной"}</button></div>
+  <div class="hint" id="reviewHint"></div><div class="answer" id="reviewOut" hidden></div></section>`;
+  if (w.links && w.links.length) {
+    h += `<section class="block"><h3>Документация</h3><ul class="links">${w.links.map(([t, u]) => /^https:\/\//.test(u) ? `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>` : "").join("")}</ul></section>`;
+  }
+  const prev = byWeek["w" + (w.n - 1)], next = byWeek["w" + (w.n + 1)];
+  h += `<div class="pager">${prev ? `<a href="#${prev.id}"><small>← Неделя ${prev.n}</small>${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a class="next" href="#${next.id}"><small>Неделя ${next.n} →</small>${esc(next.title)}</a>` : ""}</div>`;
+  return h;
+}
+
+function viewLesson(l) {
+  const i = byLesson[l.id], w = l.week, k = w.lessons.indexOf(l);
+  const prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  let h = `<div class="eyebrow"><a href="#${w.id}">Неделя ${w.n} · ${esc(w.title)}</a> · урок ${k + 1} из ${w.lessons.length} · ${l.minutes} мин</div>
+  <h1 class="page-h">${esc(l.title)}</h1>
+  <article class="prose">${l.body.replace(/<table/g, '<div class="tbl"><table').replace(/<\/table>/g, "</table></div>")}</article>`;
+  if (l.terms && l.terms.length) {
+    h += `<section class="block"><h3>Термины урока</h3><dl class="terms">${l.terms.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>`;
+  }
+  h += `<details class="block ask"><summary>Задать вопрос по уроку</summary>
+  <textarea id="askQ" placeholder="Например: как это применить к разбору входящих заявок?"></textarea>
+  <div class="row"><button class="btn ghost" id="askBtn" type="button">Спросить Claude</button><span class="hint" id="askHint"></span></div>
+  <div class="answer" id="askOut" hidden></div></details>
+  <div class="row"><button class="btn ${state.done[l.id] ? "done" : ""}" id="markLesson" type="button">${state.done[l.id] ? "✓ Урок пройден" : next ? "Урок пройден, дальше →" : "Урок пройден"}</button></div>
+  <div class="pager">${prev ? `<a href="#${prev.id}"><small>← Назад</small>${esc(prev.title)}</a>` : "<span></span>"}${
+    k === w.lessons.length - 1 ? `<a class="next" href="#${w.id}"><small>Дальше →</small>Практика недели ${w.n}</a>` : next ? `<a class="next" href="#${next.id}"><small>Дальше →</small>${esc(next.title)}</a>` : ""}</div>`;
+  return h;
+}
+
+function viewGlossary() {
+  return `<div class="eyebrow">Справочник</div><h1 class="page-h">Словарь терминов</h1>
+  <input class="search" id="glq" type="search" placeholder="Найти термин" aria-label="Найти термин">
+  <dl class="gl" id="gl"></dl>`;
+}
+function fillGlossary(q) {
+  const items = [];
+  LESSONS.forEach(l => (l.terms || []).forEach(([t, d]) => items.push({ t, d, l })));
+  items.sort((a, b) => a.t.localeCompare(b.t, "ru"));
+  const f = q.trim().toLowerCase();
+  const out = items.filter(x => !f || x.t.toLowerCase().includes(f) || x.d.toLowerCase().includes(f));
+  $("gl").innerHTML = out.length ? out.map(x => `<div><dt>${esc(x.t)}</dt><dd>${esc(x.d)}<a href="#${x.l.id}">нед. ${x.l.week.n}</a></dd></div>`).join("") : `<p class="empty">Ничего не найдено.</p>`;
+}
+
+/* ---------- Claude helpers ---------- */
+const strip = html => html.replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+async function askClaude(prompt, out, hint, btn) {
+  const sample = window.claude && window.claude.use ? await window.claude.use("sample") : null;
+  if (!sample) { hint.textContent = "Claude недоступен в этом окне. Откройте курс на claude.ai."; return; }
+  btn.disabled = true; hint.textContent = "Claude думает…"; out.hidden = false; out.textContent = "";
+  try {
+    await sample(prompt, { cache: false, onText: ({ text }) => { out.textContent = text; hint.textContent = ""; } });
+    hint.textContent = "";
+  } catch (e) {
+    const m = { not_granted: "Доступ к Claude не разрешён для этой страницы.", rate_limited: "Слишком много запросов, попробуйте через минуту." };
+    hint.textContent = m[e && e.code] || "Не получилось получить ответ. Попробуйте ещё раз.";
+    if (!out.textContent) out.hidden = true;
+  } finally { btn.disabled = false; }
+}
+
+/* ---------- wiring ---------- */
+function bindWeek(w) {
+  document.querySelectorAll("[data-check]").forEach(cb => cb.addEventListener("change", () => {
+    state.checks[cb.dataset.check] = cb.checked; save(400);
+  }));
+  const ta = $("notes-" + w.id);
+  ta.addEventListener("input", () => { state.notes[w.id] = ta.value; save(1200); });
+  $("markPractice").addEventListener("click", () => {
+    const k = w.id + "-practice"; state.done[k] = !state.done[k]; save(); route(true);
+  });
+  $("review").addEventListener("click", () => {
+    const work = ta.value.trim();
+    if (!work) { $("reviewHint").textContent = "Сначала вставьте свою работу в поле выше."; return; }
+    const pr = w.practice;
+    const prompt = `Ты наставник курса по AI-агентам для бизнеса. Проверь практическую работу студента.
+Неделя ${w.n}: ${w.title}. Цель недели: ${w.goal}
+Задание: ${pr.title}
+Шаги: ${pr.steps.join(" | ")}
+Ожидаемый результат: ${pr.deliverable}
+Критерии: ${pr.check.map((c, i) => (i + 1) + ") " + c).join(" ")}
+
+Работа студента:
+"""${work.slice(0, 12000)}"""
+
+Ответь по-русски простым текстом без markdown-разметки. Сначала по каждому критерию: номер, оценка (выполнено / частично / нет) и одно предложение почему. Потом 2–4 конкретных улучшения. В конце одна строка: что сделать следующим шагом. Будь конкретным и честным, не хвали без причины.`;
+    askClaude(prompt, $("reviewOut"), $("reviewHint"), $("review"));
+  });
+}
+function bindLesson(l) {
+  $("markLesson").addEventListener("click", () => {
+    const was = state.done[l.id];
+    state.done[l.id] = !was; save();
+    const i = byLesson[l.id], w = l.week, next = LESSONS[i + 1];
+    if (!was) {
+      const isLast = w.lessons.indexOf(l) === w.lessons.length - 1;
+      location.hash = isLast ? "#" + w.id : next ? "#" + next.id : "#home";
+    } else route(true);
+  });
+  $("askBtn").addEventListener("click", () => {
+    const q = $("askQ").value.trim();
+    if (!q) { $("askHint").textContent = "Напишите вопрос."; return; }
+    const prompt = `Ты наставник курса по AI-агентам для бизнеса. Студент читает урок «${l.title}» (неделя ${l.week.n}: ${l.week.title}).
+Текст урока: """${strip(l.body).slice(0, 8000)}"""
+Вопрос студента: ${q}
+Ответь по-русски простым текстом без markdown-разметки, коротко и по делу, с примером, если он помогает.`;
+    askClaude(prompt, $("askOut"), $("askHint"), $("askBtn"));
+  });
+}
+
+let lastRoute = null;
+function route(keepScroll) {
+  const id = (location.hash || "#home").slice(1);
+  let html, after = null, cur = id;
+  if (byLesson[id] !== undefined) {
+    const l = LESSONS[byLesson[id]];
+    html = viewLesson(l); after = () => bindLesson(l);
+    if (state.last !== id) { state.last = id; save(1500); }
+  } else if (byWeek[id]) {
+    const w = byWeek[id]; html = viewWeek(w); after = () => bindWeek(w);
+  } else if (id === "glossary") {
+    html = viewGlossary(); after = () => { fillGlossary(""); $("glq").addEventListener("input", e => fillGlossary(e.target.value)); };
+  } else { cur = "home"; html = viewHome(); }
+  // keep an unsent textarea draft when a sync re-renders the same view
+  const draft = keepScroll && lastRoute === id && $("askQ") ? $("askQ").value : null;
+  $("main").innerHTML = html;
+  if (after) after();
+  if (draft) $("askQ").value = draft;
+  renderRail(cur); updateMeter();
+  $("rail").classList.remove("open"); $("railToggle").setAttribute("aria-expanded", "false");
+  if (!keepScroll || lastRoute !== id) window.scrollTo(0, 0);
+  lastRoute = id;
+}
+$("railToggle").addEventListener("click", () => {
+  const o = $("rail").classList.toggle("open"); $("railToggle").setAttribute("aria-expanded", o);
+});
+window.addEventListener("hashchange", () => route(false));
+route(false);
+})();
+</script>
